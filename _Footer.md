@@ -1,0 +1,1 @@
+<p align="center"><sub><b>snp</b> — You Shell Not Pass · a drop-in replacement for pre-commit, written in Rust · <a href="https://github.com/grok-rs/snp">Repository</a> · <a href="https://github.com/grok-rs/snp/releases">Releases</a> · <a href="https://github.com/grok-rs/snp/issues">Issues</a> · <a href="https://github.com/grok-rs/snp/blob/main/LICENSE">MIT License</a></sub></p>

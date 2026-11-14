@@ -1,0 +1,221 @@
+{
+  "source": "docs/divergences/*.md, docs/COMPATIBILITY.md section 5, tests/differential/divergences/*.yaml",
+  "snapshot": "origin/main",
+  "date": "2026-11-14",
+  "reference": "pre-commit 4.7.0",
+  "files": 91,
+  "register_ids": 91,
+  "files_not_in_register": [],
+  "register_ids_without_file": [],
+  "guards": {
+    "differential_scenarios": 88,
+    "unit_tests": 3
+  },
+  "prefix_counts": {
+    "D-BRAND": 2,
+    "D-CRASH": 26,
+    "D-DATA": 18,
+    "D-DIAG": 6,
+    "D-EXT": 9,
+    "D-MISC": 7,
+    "D-PERF": 4,
+    "D-PLAT": 7,
+    "D-SEC": 10,
+    "D-STORE": 2
+  },
+  "outside_prefix": {
+    "D-DATA-04": "STORE and BRAND",
+    "D-MISC-02": "STORE and BRAND",
+    "D-MISC-04": "TIERB",
+    "D-MISC-05": "TIERB",
+    "D-MISC-06": "TIERB",
+    "D-MISC-07": "TIERB",
+    "D-MISC-08": "TIERB",
+    "D-MISC-09": "TIERB"
+  },
+  "second_class": {
+    "D-PLAT-03": "SEC",
+    "D-EXT-04": "DATA"
+  },
+  "classes": [
+    {
+      "section": "5.1",
+      "class": "CRASH",
+      "title": "pre-commit crashes or hangs; snp behaves and fails closed",
+      "count": 26,
+      "ids": [
+        "D-CRASH-01",
+        "D-CRASH-02",
+        "D-CRASH-03",
+        "D-CRASH-04",
+        "D-CRASH-05",
+        "D-CRASH-06",
+        "D-CRASH-07",
+        "D-CRASH-08",
+        "D-CRASH-09",
+        "D-CRASH-10",
+        "D-CRASH-11",
+        "D-CRASH-12",
+        "D-CRASH-13",
+        "D-CRASH-14",
+        "D-CRASH-15",
+        "D-CRASH-16",
+        "D-CRASH-17",
+        "D-CRASH-18",
+        "D-CRASH-19",
+        "D-CRASH-20",
+        "D-CRASH-21",
+        "D-CRASH-22",
+        "D-CRASH-23",
+        "D-CRASH-24",
+        "D-CRASH-25",
+        "D-CRASH-26"
+      ],
+      "marked": {}
+    },
+    {
+      "section": "5.2",
+      "class": "DATA",
+      "title": "pre-commit loses or corrupts user data",
+      "count": 17,
+      "ids": [
+        "D-DATA-01",
+        "D-DATA-02",
+        "D-DATA-03",
+        "D-DATA-05",
+        "D-DATA-07",
+        "D-DATA-08",
+        "D-DATA-09",
+        "D-DATA-10",
+        "D-DATA-11",
+        "D-DATA-12",
+        "D-DATA-13",
+        "D-DATA-14",
+        "D-DATA-15",
+        "D-DATA-16",
+        "D-DATA-17",
+        "D-DATA-18",
+        "D-DATA-19"
+      ],
+      "marked": {}
+    },
+    {
+      "section": "5.3",
+      "class": "SEC",
+      "title": "security",
+      "count": 10,
+      "ids": [
+        "D-SEC-01",
+        "D-SEC-05",
+        "D-SEC-06",
+        "D-SEC-07",
+        "D-SEC-08",
+        "D-SEC-09",
+        "D-SEC-10",
+        "D-SEC-11",
+        "D-SEC-12",
+        "D-SEC-13"
+      ],
+      "marked": {}
+    },
+    {
+      "section": "5.4",
+      "class": "STORE and BRAND",
+      "title": "forced by FD-2 and FD-1",
+      "count": 6,
+      "ids": [
+        "D-STORE-01",
+        "D-STORE-02",
+        "D-DATA-04",
+        "D-BRAND-01",
+        "D-BRAND-02",
+        "D-MISC-02"
+      ],
+      "marked": {
+        "D-DATA-04": "STORE",
+        "D-MISC-02": "BRAND"
+      }
+    },
+    {
+      "section": "5.5",
+      "class": "PLAT",
+      "title": "platform",
+      "count": 7,
+      "ids": [
+        "D-PLAT-02",
+        "D-PLAT-03",
+        "D-PLAT-06",
+        "D-PLAT-08",
+        "D-PLAT-09",
+        "D-PLAT-10",
+        "D-PLAT-12"
+      ],
+      "marked": {
+        "D-PLAT-03": "SEC"
+      }
+    },
+    {
+      "section": "5.6",
+      "class": "PERF",
+      "title": "forced by FD-7/FD-8, invisible in hook output",
+      "count": 4,
+      "ids": [
+        "D-PERF-01",
+        "D-PERF-02",
+        "D-PERF-03",
+        "D-PERF-04"
+      ],
+      "marked": {}
+    },
+    {
+      "section": "5.7",
+      "class": "EXT",
+      "title": "observable only when an snp extension is used",
+      "count": 9,
+      "ids": [
+        "D-EXT-01",
+        "D-EXT-02",
+        "D-EXT-03",
+        "D-EXT-04",
+        "D-EXT-05",
+        "D-EXT-06",
+        "D-EXT-07",
+        "D-EXT-08",
+        "D-EXT-09"
+      ],
+      "marked": {
+        "D-EXT-04": "DATA"
+      }
+    },
+    {
+      "section": "5.8",
+      "class": "DIAG",
+      "title": "always-on stderr diagnostics (stdout and exit codes unchanged)",
+      "count": 6,
+      "ids": [
+        "D-DIAG-01",
+        "D-DIAG-02",
+        "D-DIAG-03",
+        "D-DIAG-04",
+        "D-DIAG-05",
+        "D-DIAG-06"
+      ],
+      "marked": {}
+    },
+    {
+      "section": "5.9",
+      "class": "TIERB",
+      "title": "Python-internal bytes",
+      "count": 6,
+      "ids": [
+        "D-MISC-04",
+        "D-MISC-05",
+        "D-MISC-06",
+        "D-MISC-07",
+        "D-MISC-08",
+        "D-MISC-09"
+      ],
+      "marked": {}
+    }
+  ]
+}

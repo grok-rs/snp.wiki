@@ -1,0 +1,206 @@
+{
+ "source": "GitHub Actions bench.yml e2e job, run 43595414106 (push to main), ubuntu runner, linux-x86_64 gnu-system",
+ "run_url": "https://github.com/grok-rs/snp/actions/runs/43595414106",
+ "commit": "89d0822f871cde9d382843a6d22cd02dad268b17",
+ "date": "2026-11-14",
+ "method": "hyperfine -N -w 5 -r 50 (slow scenarios fewer runs), interleaved rounds, hermetic env, local mirrors, no network; RSS = median peak RSS of largest process over 10 runs (/usr/bin/time -v)",
+ "tools": {
+  "snp": "snp at that commit (dist profile)",
+  "pre-commit": "pre-commit 4.7.0 on CPython 3.12.3",
+  "prek": "prek 0.5.10"
+ },
+ "scenarios": [
+  {
+   "id": "B1",
+   "label": "--version",
+   "pre-commit": {
+    "median_ms": 90.38,
+    "rss_mib": null
+   },
+   "prek": {
+    "median_ms": 1.37,
+    "rss_mib": null
+   },
+   "snp": {
+    "median_ms": 0.7,
+    "rss_mib": null
+   }
+  },
+  {
+   "id": "B2",
+   "label": "",
+   "pre-commit": {
+    "median_ms": 103.9,
+    "rss_mib": null
+   },
+   "prek": {
+    "median_ms": 4.4,
+    "rss_mib": null
+   },
+   "snp": {
+    "median_ms": 8.37,
+    "rss_mib": null
+   }
+  },
+  {
+   "id": "B3",
+   "label": "run, 10 such hooks, nothing staged",
+   "pre-commit": {
+    "median_ms": 115.74,
+    "rss_mib": 28.7
+   },
+   "prek": {
+    "median_ms": 15.16,
+    "rss_mib": 11.7
+   },
+   "snp": {
+    "median_ms": 11.71,
+    "rss_mib": 8.2
+   }
+  },
+  {
+   "id": "B4",
+   "label": "",
+   "pre-commit": {
+    "median_ms": 624.85,
+    "rss_mib": 54.1
+   },
+   "prek": {
+    "median_ms": 115.63,
+    "rss_mib": 22.2
+   },
+   "snp": {
+    "median_ms": 122.89,
+    "rss_mib": 24.0
+   }
+  },
+  {
+   "id": "B5",
+   "label": "",
+   "pre-commit": {
+    "median_ms": 604.56,
+    "rss_mib": null
+   },
+   "prek": {
+    "median_ms": 111.94,
+    "rss_mib": null
+   },
+   "snp": {
+    "median_ms": 113.05,
+    "rss_mib": null
+   }
+  },
+  {
+   "id": "B6",
+   "label": "",
+   "pre-commit": {
+    "median_ms": 686.06,
+    "rss_mib": 29.4
+   },
+   "prek": {
+    "median_ms": 21.69,
+    "rss_mib": 13.6
+   },
+   "snp": {
+    "median_ms": 26.2,
+    "rss_mib": 11.2
+   }
+  },
+  {
+   "id": "B7",
+   "label": "B6 cold (fresh store, local mirror)",
+   "pre-commit": {
+    "median_ms": 2424.59,
+    "rss_mib": null
+   },
+   "prek": {
+    "median_ms": 690.64,
+    "rss_mib": null
+   },
+   "snp": {
+    "median_ms": 33.98,
+    "rss_mib": null
+   }
+  },
+  {
+   "id": "B8",
+   "label": "",
+   "pre-commit": {
+    "median_ms": 570.78,
+    "rss_mib": 84.9
+   },
+   "prek": {
+    "median_ms": 424.84,
+    "rss_mib": 84.9
+   },
+   "snp": {
+    "median_ms": 661.17,
+    "rss_mib": 84.9
+   }
+  },
+  {
+   "id": "B9",
+   "label": "",
+   "pre-commit": {
+    "median_ms": 123.93,
+    "rss_mib": null
+   },
+   "prek": {
+    "median_ms": 20.33,
+    "rss_mib": null
+   },
+   "snp": {
+    "median_ms": 15.81,
+    "rss_mib": null
+   }
+  },
+  {
+   "id": "B10",
+   "label": "validate-config with 1 000 hooks",
+   "pre-commit": {
+    "median_ms": 170.97,
+    "rss_mib": null
+   },
+   "prek": {
+    "median_ms": 75.89,
+    "rss_mib": null
+   },
+   "snp": {
+    "median_ms": 23.09,
+    "rss_mib": null
+   }
+  },
+  {
+   "id": "B11",
+   "label": "",
+   "pre-commit": {
+    "median_ms": 148.31,
+    "rss_mib": null
+   },
+   "prek": {
+    "median_ms": 9.53,
+    "rss_mib": null
+   },
+   "snp": {
+    "median_ms": 36.2,
+    "rss_mib": null
+   }
+  },
+  {
+   "id": "B12u",
+   "label": "",
+   "pre-commit": {
+    "median_ms": 860.37,
+    "rss_mib": 39.0
+   },
+   "prek": {
+    "median_ms": 343.57,
+    "rss_mib": 19.7
+   },
+   "snp": {
+    "median_ms": 443.23,
+    "rss_mib": 22.3
+   }
+  }
+ ]
+}

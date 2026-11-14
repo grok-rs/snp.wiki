@@ -1,0 +1,142 @@
+snp wiki: style guide and page plan
+===================================
+
+This directory is the git repository of the GitHub wiki of grok-rs/snp (https://github.com/grok-rs/snp/wiki).
+Every *.md file anywhere in it becomes a wiki page named after the file, so _source/ holds no .md files.
+Assets live in assets/; their generators in _source/gen/ (python3 -I _source/gen/build_all.py rebuilds them).
+
+AUDIENCE AND GOAL
+-----------------
+Developers who use (or are deciding to adopt) snp: most know pre-commit; some come from prek or lefthook. The wiki is
+the friendly, visual front door. The repository's docs/user/*.md pages remain the exhaustive reference: the wiki
+explains, shows and guides, and links to those pages for every last flag and edge case.
+
+PAGES (file name -> displayed title; GitHub turns every hyphen of the file name into a space)
+-----------------------------------------------------------------------------------------------
+ #  File                              Title                          Icon  Purpose
+ 1  Home.md                           Home                           🏠    landing page: what/why, demo, quick start, map of the wiki
+ 2  Getting-Started.md                Getting Started                🚀    first 5 minutes: install, doctor, install hooks, first commit, first config
+ 3  Installation.md                   Installation                   📦    every channel, verification, completions, the pre-commit alias, platforms, uninstall
+ 4  Migration-Guide.md                Migration Guide                🔀    from pre-commit (checklist, hook scripts, rollback), from prek / lefthook
+ 5  Configuration.md                  Configuration                  ⚙️    config file lookup, sharing with pre-commit, validation, root keys, local overlay, env vars overview
+ 6  Extensions.md                     Extensions                     ✨    lefthook-style hook keys: priority buckets, groups, env, stage_fixed, conditions, timeout, root, interactive, output modes
+ 7  Fast-Path-and-Builtin-Hooks.md    Fast Path and Builtin Hooks    ⚡    native pre-commit-hooks implementations, `repo: builtin`, migrate builtin/upstream
+ 8  CI-Integration.md                 CI Integration                 🤖    snp-action, cache keys, GitLab/Azure/CircleCI, containers, pre-commit.ci
+ 9  CLI-Reference.md                  CLI Reference                  🧰    command map, every command with its key options, exit codes, environment variables
+10  Performance.md                    Performance                    📊    CI benchmark results vs pre-commit and prek, methodology, budgets, honest caveats
+11  How-It-Works.md                   How It Works                   🧠    brands, run pipeline, stash guard, store, crates, safety engineering
+12  Compatibility.md                  Compatibility                  🛡️    the parity contract, divergences register, how parity is tested, languages, platforms
+13  Troubleshooting.md                Troubleshooting                🩺    snp doctor, common problems, logs/crash reports, FAQ
+    _Sidebar.md, _Footer.md          (navigation; written by the integrator)
+
+NEVER name a page with "pre-commit" in the file name: the hyphen would display as a space.
+
+PAGE ANATOMY
+------------
+* No H1: GitHub prints the page title as the H1. Start with a one-to-three sentence lead in bold or plain text that
+  says what the page covers and who it is for.
+* Long pages (more than ~5 sections): an "On this page" line right after the lead, e.g.
+  **On this page:** [Install](#install) · [Verify](#verify) · [Uninstall](#uninstall)
+* Sections are H2 (##), subsections H3 (###). Never skip a level. No emoji or HTML in headings (keeps anchors clean).
+  Headings in sentence case ("Local overlay", not "Local Overlay").
+* End every page with a navigation bar, exactly this shape (previous/next from the page order above; Home has only
+  "Next"; Troubleshooting's "Next" is Home):
+    ---
+    <p align="center"><a href="Getting-Started">← Getting Started</a> · <a href="Home">Home</a> · <a href="Migration-Guide">Migration Guide →</a></p>
+  (the middle link is always Home; on Home itself use: <a href="Getting-Started">Getting Started →</a>)
+
+WRITING VOICE
+-------------
+* Second person, active voice, present tense, short paragraphs (≤ 4 lines), concrete examples first, then the rule.
+* Friendly and plain; no hype, no superlatives a number does not back ("blazing", "revolutionary" are banned).
+  Prefer "snp prints exactly what pre-commit 4.7.0 prints" over "perfect compatibility".
+* Explain WHY a feature exists (the problem it solves) before HOW, in one sentence.
+* Every command shown must be real and copy-pasteable; every output shown must be real (see captures).
+* Use "snp" in lowercase, "pre-commit" (lowercase, hyphenated) for the Python tool, `pre-commit` in code font when it
+  is the command or the alias, "prek" and "lefthook" lowercase.
+
+ACCURACY (non-negotiable)
+-------------------------
+* Source of truth: a read-only snapshot of the snp repository at origin/main, given to you as SNAP (the path is in
+  your prompt). Read SNAP/docs/user/*.md first (they are generated/checked by `cargo xtask docs --check`), then
+  SNAP/docs/ARCHITECTURE.md, SNAP/docs/COMPATIBILITY.md, SNAP/docs/DECISIONS.md, SNAP/README.md, SNAP/CHANGELOG.md,
+  and the code under SNAP/crates when docs are silent. Never state a fact you did not read there or see in captures.
+* Real terminal output: /home/dromix/projects/snp-wiki/_source/captures.txt. Use it verbatim.
+* Benchmarks: /home/dromix/projects/snp-wiki/_source/bench-ci.json (GitHub Actions, 2026-11-14, commit 89d0822f87).
+  Quote numbers from it only, with the date/commit/runner context, and include the scenarios where snp is slower.
+* Versions: the latest RELEASE is v2.0.0 (2026-11-02), which targets pre-commit 4.6.2. main is 2.0.1 (unreleased),
+  which targets pre-commit 4.7.0 (CHANGELOG [Unreleased]). The docs on main say 4.7.0. Write "pre-commit 4.7.0" as the
+  compatibility target (like the README) but never claim 2.0.1 is released; where a version matters (Installation,
+  Compatibility) say: "v2.0.0 targets pre-commit 4.6.2; the next release, 2.0.1, targets 4.7.0". Do not hard-code
+  "snp 2.0.1" as the output users will see from an installer; use dynamic badges for the current version.
+* When unsure, leave it out or link to the canonical page. A wrong statement is worse than a missing one.
+
+GITHUB WIKI MARKDOWN (what renders)
+-----------------------------------
+* Wiki page links: [Configuration](Configuration), [local overlay](Configuration#local-overlay). Anchors follow
+  GitHub's slugger: lowercase, spaces -> "-", punctuation dropped (backticks too), e.g. "## `repo: builtin`" ->
+  #repo-builtin, "## What `snp install` does" -> #what-snp-install-does. Only link to anchors of headings you
+  KNOW exist on the target page (the integrator runs a link checker; prefer page-level links across pages).
+* Canonical docs: https://github.com/grok-rs/snp/blob/main/docs/user/<file>.md (and .../docs/ARCHITECTURE.md etc.).
+* GitHub alerts render and are encouraged, sparingly (≤ 1 per screen):
+    > [!NOTE]  > [!TIP]  > [!IMPORTANT]  > [!WARNING]  > [!CAUTION]
+* <details><summary><b>Title</b></summary> ... </details> for long recipes and full option lists (leave a blank line
+  after <summary> line and before </details> so Markdown inside renders).
+* Code blocks always have a language: sh, powershell, yaml, toml, text (for terminal output), json.
+* Tables for reference data; keep cells short; align numbers right (|---:|).
+* <kbd>Ctrl</kbd>+<kbd>C</kbd> for keys. Task lists (- [ ] step) render as checkboxes.
+* Mermaid renders and follows the reader's light/dark theme. Use flowchart/sequenceDiagram/stateDiagram-v2/mindmap/
+  timeline. Do NOT set colors (no classDef fill/stroke, no style lines, no %%{init}%%): hard-coded colors break one
+  of the two themes. Keep node labels short (≤ 5 words), quote labels with special characters: A["snp run"].
+  Max ~15 nodes per diagram.
+* HTML that works: <p align="center">, <picture>/<source>/<img>, <table>/<tr>/<td> (width, align, valign), <br>,
+  <sub>, <sup>, <kbd>, <details>, <summary>, <b>, <i>, <code>, <a>. No <style>, no <script>, no class/style attrs.
+* Badges (shields.io) are fine on Home only, e.g.
+  [![release](https://img.shields.io/github/v/release/grok-rs/snp?label=release&color=f2c14e)](https://github.com/grok-rs/snp/releases)
+
+IMAGES AND ANIMATIONS
+---------------------
+* All custom visuals are SVGs in assets/, referenced by ABSOLUTE raw URL:
+    https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/<file>
+* Themed visuals come as <name>-light.svg + <name>-dark.svg and are embedded with:
+    <p align="center">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/NAME-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/NAME-light.svg">
+      <img alt="ALT TEXT" src="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/NAME-light.svg" width="WIDTH">
+    </picture>
+    </p>
+  Terminal animations are single dark files (terminals are dark in both themes): <img alt="..." src=".../NAME.svg" width="WIDTH">
+* Every image has alt text that states what the image SHOWS/CONCLUDES (not "diagram"), ≤ 200 characters, and the key
+  information is ALSO in the text or a table next to it (screen readers, search, copy-paste).
+* Asset catalog (built in parallel by other agents; embed exactly these names):
+    logo.gif                       the animated pixel-art wizard logo, 928x416 (single file; embed at width 760)
+    terminal-quickstart.svg        animated terminal: snp doctor -> snp install -> snp run --all-files (Passed lines). 880 wide
+    terminal-commit.svg            animated terminal: git commit blocked by trailing-whitespace (Failed, Fixing notes.txt),
+                                   git add + commit again -> all Passed. 880 wide
+    perf-chart-{light,dark}.svg    animated bars, log-scale median time, snp vs pre-commit 4.7.0 on all 12 CI scenarios. 880 wide
+    buckets-timeline-{light,dark}.svg  animated Gantt: the same 5 hooks run sequentially (3.2 s) vs in priority buckets (1.82 s,
+                                   real capture), output still in config order. 880 wide
+    stash-guard-{light,dark}.svg   animated step diagram of how snp protects unstaged changes during a run (journaled stash,
+                                   restore, crash recovery). 880 wide
+    divergence-donut-{light,dark}.svg  animated donut: the register of deliberate divergences from pre-commit by category. 880 wide
+
+SVG ASSET RULES (for asset generators)
+--------------------------------------
+* Python generator per asset in _source/gen/<name>.py importing svgkit (palette tokens, fonts, svg_open, style_block,
+  write, render_png). Data-driven: read _source/bench-ci.json / captures.txt instead of retyping numbers.
+* viewBox width 880 (height as needed); font sizes ≥ 13 px for labels, ≥ 15 px for titles; system font stacks only.
+* No scripts, no external refs (no web fonts, no <image href=http...>), no <foreignObject>, no filters heavier than a
+  soft drop shadow. Keep each file < 60 KB.
+* CSS @keyframes only. The element's base style is its FINAL state; animations reveal it (animation-fill-mode: both).
+  The reduced-motion rule (added by style_block) must leave a complete, correct static picture.
+* Charts/diagrams play once (no infinite loop) within ~3–6 s; terminal demos loop (infinite) with a ~2.5 s hold on
+  the final frame, total cycle ≤ 20 s.
+* Card look: rounded rect (rx 12) filled with `canvas`, 1px `border` stroke, 24 px inner padding; title top-left in
+  `text` 600 weight, subtitle in `text2`; a small source/footnote line in `muted` at the bottom when data is shown.
+* Colors only from svgkit.PALETTES / svgkit.TERMINAL. snp is always `accent` (gold); pre-commit `compare`; prek
+  `compare2`. Status: success / danger / warning. Never rely on color alone: label series directly (no legend-only
+  encodings) and use text/shape for status.
+* QA: render PNG frames with svgkit.render_png into the QA directory named in your prompt (never into the wiki repo)
+  at an early, a middle and the final time, plus reduced_motion=True; LOOK at them (Read the PNG) and fix overlaps,
+  clipping, misalignment, illegible contrast in both themes.

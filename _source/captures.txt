@@ -1,0 +1,209 @@
+Real terminal output captured on 2026-11-14 (Linux, git 2.43.0, NO_COLOR=1) in a scratch repository.
+Use these verbatim in terminal animations and code blocks. Paths were shortened to ~ where marked.
+The status-line width is 79 columns: "<name>" + dots + "Passed"/"Failed"/"Skipped".
+
+=== demo config (.snp.yaml) ===
+repos:
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint
+        entry: "true"
+        language: system
+        pass_filenames: false
+        groups: [quick]
+      - id: unit-tests
+        name: unit tests
+        entry: "true"
+        language: system
+        pass_filenames: false
+        groups: [slow]
+
+=== $ snp --version   (current main, unreleased 2.0.1; the v2.0.0 release prints "snp 2.0.0")
+snp 2.0.1
+
+=== $ snp doctor   (in the repo after `snp install`; main build)
+info  snp: 2.0.1 (pre-commit 4.7.0 compatible), /home/me/.cargo/bin/snp, invoked as snp
+info  store: /home/me/.cache/snp (from default)
+info  pre-commit on PATH: /home/me/.local/bin/pre-commit (Python pre-commit 4.1.0)
+ok    snp on PATH: /home/me/.cargo/bin/snp
+ok    git: 2.43.0
+ok    .git/hooks/pre-commit: runs snp
+ok    stash: no unrestored stash
+0 problem(s): 0 error(s), 0 warning(s).
+(The store line read "(from SNP_HOME)" in the capture because SNP_HOME was set; with no SNP_HOME it is the default store path.)
+
+=== $ snp doctor   (fresh repo, BEFORE `snp install`: no hook line yet) -> exit 0
+info  snp: 2.0.1 (pre-commit 4.7.0 compatible), /home/me/.cargo/bin/snp, invoked as snp
+info  store: /home/me/.cache/snp (from default)
+info  pre-commit on PATH: /home/me/.local/bin/pre-commit (Python pre-commit 4.1.0)
+ok    snp on PATH: /home/me/.cargo/bin/snp
+ok    git: 2.43.0
+ok    stash: no unrestored stash
+0 problem(s): 0 error(s), 0 warning(s).
+
+=== $ snp install --install-hooks   (config uses only repo: builtin and repo: local, so nothing to build)
+snp installed at .git/hooks/pre-commit
+
+=== $ snp doctor --fast-path   (extra lines appended after the ones above)
+ok    fast path: trailing-whitespace: native (repo: builtin)
+ok    fast path: end-of-file-fixer: native (repo: builtin)
+ok    fast path: check-yaml: native (repo: builtin)
+ok    fast path: check-added-large-files: native (repo: builtin)
+ok    fast path: check-merge-conflict: native (repo: builtin)
+0 problem(s): 0 error(s), 0 warning(s).
+
+=== $ snp install
+snp installed at .git/hooks/pre-commit
+
+=== $ snp list
+trailing-whitespace      trim trailing whitespace
+end-of-file-fixer        fix end of files
+check-yaml               check yaml
+check-added-large-files  check for added large files
+check-merge-conflict     check for merge conflicts
+lint                     lint [quick]
+unit-tests               unit tests [slow]
+
+=== $ snp run --all-files   (first run: README.md had trailing spaces and no final newline) -> exit 1
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- exit code: 1
+- files were modified by this hook
+
+Fixing README.md
+
+fix end of files.........................................................Failed
+- hook id: end-of-file-fixer
+- exit code: 1
+- files were modified by this hook
+
+Fixing README.md
+
+check yaml...............................................................Passed
+check for added large files..............................................Passed
+check for merge conflicts................................................Passed
+lint.....................................................................Passed
+unit tests...............................................................Passed
+
+=== $ snp run --all-files   (second run) -> exit 0
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check for added large files..............................................Passed
+check for merge conflicts................................................Passed
+lint.....................................................................Passed
+unit tests...............................................................Passed
+
+=== $ SNP_OUTPUT=summary snp run --all-files   (or root key `output: summary`) -> exit 0
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check for added large files..............................................Passed
+check for merge conflicts................................................Passed
+lint.....................................................................Passed
+unit tests...............................................................Passed
+===============================================================================
+Summary: 7 passed, 0 failed, 0 skipped in 0.01s
+- trim trailing whitespace: 0s
+- fix end of files: 0s
+- check yaml: 0s
+- check for added large files: 0s
+- check for merge conflicts: 0s
+- lint: 0s
+- unit tests: 0s
+
+=== $ snp run --all-files --group quick -> exit 0
+lint.....................................................................Passed
+
+=== $ git add notes.txt && git commit -m demo   (notes.txt had trailing spaces; hook installed) -> commit aborted, exit 1
+trim trailing whitespace.................................................Failed
+- hook id: trailing-whitespace
+- exit code: 1
+- files were modified by this hook
+
+Fixing notes.txt
+
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check for added large files..............................................Passed
+check for merge conflicts................................................Passed
+lint.....................................................................Passed
+unit tests...............................................................Passed
+
+=== $ git add notes.txt && git commit -m demo   (again) -> exit 0, commit created
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check for added large files..............................................Passed
+check for merge conflicts................................................Passed
+lint.....................................................................Passed
+unit tests...............................................................Passed
+
+=== priority buckets demo: buckets.yaml ===
+priorities:
+  fast: 0
+repos:
+  - repo: local
+    hooks:
+      - {id: fmt, name: format, entry: "sleep 0.6", language: system, pass_filenames: false, priority: fast}
+      - {id: lint, name: lint, entry: "sleep 0.8", language: system, pass_filenames: false, priority: fast}
+      - {id: types, name: typecheck, entry: "sleep 0.5", language: system, pass_filenames: false, priority: fast}
+      - {id: test, name: unit tests, entry: "sleep 1.0", language: system, pass_filenames: false, priority: 5, timeout: 10m}
+      - {id: secrets, name: scan secrets, entry: "sleep 0.3", language: system, pass_filenames: false, priority: 5}
+output: summary
+
+=== $ snp run -c buckets.yaml --all-files   -> exit 0, measured wall time 1.83 s (sequential sum would be 3.2 s)
+format...................................................................Passed
+lint.....................................................................Passed
+typecheck................................................................Passed
+unit tests...............................................................Passed
+scan secrets.............................................................Passed
+===============================================================================
+Summary: 5 passed, 0 failed, 0 skipped in 1.82s
+- format: 0.6s
+- lint: 0.8s
+- typecheck: 0.5s
+- unit tests: 1.0s
+- scan secrets: 0.3s
+(Bucket "fast" = format, lint, typecheck run concurrently: 0.8 s; bucket 5 = unit tests, scan secrets: 1.0 s.
+Output stays in config order even though hooks finish in a different order.)
+
+=== $ snp migrate lefthook --help
+usage: snp migrate lefthook [-h] [--root DIR] [-c FILE] [-o FILE] [--portable]
+                            [--local] [--strict] [--install] [-f]
+
+options:
+  -h, --help         show this help message and exit
+  --root DIR         Repository root (default: the current git repository).
+  -c, --config FILE  lefthook configuration to convert (default: lefthook's
+                     lookup).
+  -o, --output FILE  Where to write the result (default: .snp.yaml, .pre-
+                     commit-config.yaml with --portable; `-` for stdout).
+  --portable         Emit only keys pre-commit 4.x understands.
+  --local            Also convert lefthook-local.yml into the local overlay
+                     beside the output (.snp.local.yaml, .pre-commit-
+                     config.local.yaml with --portable).
+  --strict           Fail (exit 2) when a feature cannot be converted
+                     faithfully.
+  --install          Afterwards remove lefthook's hooks and install snp's.
+  -f, --force        Overwrite an existing output file.
+
+=== $ snp sample-config
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
+repos:
+-   repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v3.2.0
+    hooks:
+    -   id: trailing-whitespace
+    -   id: end-of-file-fixer
+    -   id: check-yaml
+    -   id: check-added-large-files
