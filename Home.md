@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/logo.png">
-    <img alt="Pixel-art wizard with a glowing staff and a shield deflects errors, warnings and bugs away from a server with a green check, above the words: You Shell Not Pass, snp, the git hook guard." src="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/logo.gif" width="760">
+    <img alt="Pixel-art wizard on the bridge to main: a commit runs fmt, lint and test; the formatting fix passes, but lint and test fail, so his staff blocks the commit and main stays green." src="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/logo.gif" width="880">
   </picture>
 </p>
 

@@ -110,7 +110,7 @@ IMAGES AND ANIMATIONS
 * Every image has alt text that states what the image SHOWS/CONCLUDES (not "diagram"), ≤ 200 characters, and the key
   information is ALSO in the text or a table next to it (screen readers, search, copy-paste).
 * Asset catalog (built in parallel by other agents; embed exactly these names):
-    logo.gif                       the animated pixel-art wizard logo, 928x416 (single file; embed at width 760)
+    logo.gif                       the animated pixel-art wizard banner from docs/assets on main, 1280x584 (logo.png = its still frame); embed at width 880
     terminal-quickstart.svg        animated terminal: snp doctor -> snp install -> snp run --all-files (Passed lines). 880 wide
     terminal-commit.svg            animated terminal: git commit blocked by trailing-whitespace (Failed, Fixing notes.txt),
                                    git add + commit again -> all Passed. 880 wide
