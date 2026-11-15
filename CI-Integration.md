@@ -234,18 +234,18 @@ Both hash `.pre-commit-config.yaml`, and the action has no input to change that.
 instead, write `hashFiles('.snp.yaml')` in a recipe of your own. To see where snp keeps its cache on any machine, run
 `snp cache dir`.
 
-**What a cache miss costs.** The project's CI benchmark (GitHub Actions ubuntu runner, 2026-11-14, commit
-`89d0822f87`, hyperfine medians) runs `run --all-files` on 960 files with 13 pre-commit-hooks hooks at v6.0.0. The cold
+**What a cache miss costs.** The project's CI benchmark (GitHub Actions ubuntu runner, 2026-11-15, commit
+`10f0e1a142`, hyperfine medians) runs `run --all-files` on 960 files with 13 pre-commit-hooks hooks at v6.0.0. The cold
 run deletes the cache before every run and installs from local mirrors only, so it measures installation, not network
 time:
 
 | Cache | snp | pre-commit 4.7.0 | prek 0.5.10 |
 |---|---:|---:|---:|
-| Warm (B6) | 26 ms | 686 ms | 22 ms |
-| Cold (B7) | 34 ms | 2,425 ms | 691 ms |
+| Warm (B6) | 31 ms | 731 ms | 31 ms |
+| Cold (B7) | 42 ms | 2,692 ms | 781 ms |
 
 snp's cold run stays close to its warm run: on the fast path, the hooks of a known pre-commit-hooks tag need no clone
-and no Python environment ([Fast Path and Builtin Hooks](Fast-Path-and-Builtin-Hooks)). prek is faster on the warm run; see
+and no Python environment ([Fast Path and Builtin Hooks](Fast-Path-and-Builtin-Hooks)). prek is 3 % faster on the warm run; see
 [Performance](Performance) for every scenario, including the ones where snp is slower.
 
 ## Other CI systems

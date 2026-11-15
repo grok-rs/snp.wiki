@@ -156,17 +156,16 @@ install -m 755 snp-x86_64-unknown-linux-gnu/snp ~/.local/bin/snp
 
 <details><summary><b>From source</b></summary>
 
-The repository depends on two sibling checkouts pinned in `deps.lock`: [cfgv-rs](https://github.com/grok-rs/cfgv-rs) and [file-identify](https://github.com/grok-rs/file-identify).
+A plain clone builds: cfgv and file-identify are workspace crates (`crates/snp-cfgv`, `crates/snp-identify`) on `main`.
 
 ```sh
 git clone https://github.com/grok-rs/snp && cd snp
-.github/scripts/deps-lock.sh checkout     # clones ../cfgv-rs and ../file-identify at the pinned commits
 cargo build --profile dist --locked -p snp
 ./target/dist/snp --version
 ```
 
 * `rust-toolchain.toml` pins the toolchain. On `main` that is Rust 1.100.0, which is also the minimum supported version.
-* A fresh clone builds `main`, the unreleased next version. To build a release, check out its tag (for example `git checkout v2.0.0`) before the `deps-lock.sh` step, so the siblings match that tag's `deps.lock`.
+* A fresh clone builds `main`, the unreleased next version. To build a release, check out its tag (for example `git checkout v2.0.0`). Tags up to v2.0.0 still need the two sibling checkouts their `deps.lock` pins: run `.github/scripts/deps-lock.sh checkout` after the checkout.
 
 </details>
 
@@ -219,7 +218,7 @@ cargo audit bin ~/.local/bin/snp      # or wherever your snp lives, e.g. ~/.carg
 
 ### How a release is built
 
-A release is built from a clean checkout of a tagged commit, together with cfgv and file-identify at the commits pinned in `deps.lock`. Release gates run first: the tag must match the workspace version and have a CHANGELOG section, and both user crates must be published on crates.io from exactly the pinned commits. A mismatch stops the release before anything is built.
+A release is built from a clean checkout of a tagged commit; cfgv and file-identify are part of the workspace and are published with snp's other crates. Release gates run first: the tag must match the workspace version and have a CHANGELOG section. A mismatch stops the release before anything is built.
 
 ```mermaid
 flowchart LR

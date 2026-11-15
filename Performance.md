@@ -1,32 +1,32 @@
-**This page compares snp with pre-commit 4.7.0 and prek 0.5.10 on twelve CI scenarios. It covers where snp is not ahead and why, how the numbers are measured, and how CI keeps snp from getting slower.** The results come from one recorded GitHub Actions run, and you can rerun all of them yourself.
+**This page compares snp with pre-commit 4.7.0 and prek 0.5.10 on twelve CI scenarios. It covers where snp is not ahead and why, what changed since the previous measurement, how the numbers are measured, and how CI keeps snp from getting slower.** The results come from one recorded GitHub Actions run, and you can rerun all of them yourself.
 
-**On this page:** [At a glance](#at-a-glance) · [Full results](#full-results) · [Where snp is not ahead](#where-snp-is-not-ahead) · [Why snp is fast](#why-snp-is-fast) · [How it is measured](#how-it-is-measured) · [How performance is guarded](#how-performance-is-guarded) · [Reproduce the numbers](#reproduce-the-numbers) · [Measure your own repository](#measure-your-own-repository)
+**On this page:** [At a glance](#at-a-glance) · [Full results](#full-results) · [Where snp is not ahead](#where-snp-is-not-ahead) · [What changed since 2026-11-14](#what-changed-since-2026-11-14) · [Why snp is fast](#why-snp-is-fast) · [How it is measured](#how-it-is-measured) · [How performance is guarded](#how-performance-is-guarded) · [Reproduce the numbers](#reproduce-the-numbers) · [Measure your own repository](#measure-your-own-repository)
 
 ## At a glance
 
-The `bench` workflow measured these medians on 2026-11-14 ([run 43595414106](https://github.com/grok-rs/snp/actions/runs/43595414106), commit [`89d0822f87`](https://github.com/grok-rs/snp/commit/89d0822f871cde9d382843a6d22cd02dad268b17), a GitHub-hosted Ubuntu runner):
+The `bench` workflow measured these medians on 2026-11-15 ([run 43679145928](https://github.com/grok-rs/snp/actions/runs/43679145928), commit [`10f0e1a142`](https://github.com/grok-rs/snp/commit/10f0e1a1421f), a GitHub-hosted Ubuntu runner with 4 CPUs):
 
 | What you do | snp | pre-commit 4.7.0 | snp speed-up |
 |---|---:|---:|---:|
-| `git commit` through the installed hook, 10 no-op hooks (B9) | 15.81 ms | 123.93 ms | 7.8× |
-| First run on a fresh store: 13 pre-commit-hooks hooks, 960 files (B7) | 33.98 ms | 2,424.59 ms | 71.4× |
-| The same run with a warm store (B6) | 26.20 ms | 686.06 ms | 26.2× |
-| Start-up: `snp --version` (B1) | 0.70 ms | 90.38 ms | 129× |
+| `git commit` through the installed hook, 10 no-op hooks (B9) | 19.31 ms | 137.89 ms | 7.1× |
+| First run on a fresh store: 13 pre-commit-hooks hooks, 960 files (B7) | 42.21 ms | 2,691.81 ms | 63.8× |
+| The same run with a warm store (B6) | 31.33 ms | 731.43 ms | 23.3× |
+| Start-up: `snp --version` (B1) | 0.90 ms | 97.68 ms | 109× |
 
-- **Against pre-commit 4.7.0:** snp is faster on 11 of 12 scenarios (1.9× to 129×) and slower on one: B8, stashing a 10 MiB unstaged change (1.16× slower).
-- **Against prek 0.5.10:** snp is faster on 5 scenarios (B1, B3, B7, B9, B10), and prek is faster on 7 (B2, B4, B5, B6, B8, B11, B12u).
-- **Memory:** snp's peak RSS is below pre-commit's on B3, B4, B6 and B12u. prek uses a little less on B4 and B12u.
+- **Against pre-commit 4.7.0:** snp is faster on all 12 scenarios, from 1.07× (B8, stashing a 10 MiB unstaged change) to 109× (`--version`).
+- **Against prek 0.5.10:** snp is faster on 8 scenarios (B1, B3, B4, B5, B7, B9, B10, B12u). prek is faster on 4: B2, B6 (by 3 %), B8 and B11.
+- **Memory:** snp's peak RSS is below pre-commit's and prek's on every scenario where RSS is measured (B3, B4, B6, B12u).
 
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/perf-chart-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/perf-chart-light.svg">
-  <img alt="Log-scale bar chart: snp is faster than pre-commit 4.7.0 in 11 of 12 CI scenarios, 1.9× to 129× (--version: 0.70 ms vs 90 ms); slower only in B8, a 10 MiB unstaged stash (661 vs 571 ms)." src="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/perf-chart-light.svg" width="880">
+  <img alt="Log-scale bar chart: snp is faster than pre-commit 4.7.0 in all 12 CI scenarios, 1.1× to 109× (--version: 0.90 ms vs 98 ms; the 10 MiB unstaged stash: 418 vs 448 ms)." src="https://raw.githubusercontent.com/wiki/grok-rs/snp/assets/perf-chart-light.svg" width="880">
 </picture>
 </p>
 
 > [!NOTE]
-> These results are for snp built from `main` (not a release), measured on one shared CI runner. Absolute times change from machine to machine: the same binary measured 0.76 to 1.19 ms for B1 on different runner VMs. Compare tools within one run, not numbers from different runs.
+> These results are for snp built from `main` (not a release), measured on one shared CI runner. Absolute times change from machine to machine: this runner was slower than the one of the previous record for every tool (pre-commit's `--version` took 97.68 ms here and 90.38 ms there). Compare tools within one run, not numbers from different runs.
 
 ## Full results
 
@@ -34,48 +34,55 @@ All times are medians in milliseconds, and **bold** marks the fastest tool in ea
 
 | ID | Scenario | snp | pre-commit | prek | snp vs pre-commit | Peak RSS, MiB<br><sub>snp / pre-commit / prek</sub> |
 |---|---|---:|---:|---:|---:|---:|
-| B1 | `--version` | **0.70** | 90.38 | 1.37 | 129× faster | — |
-| B2 | run one no-op hook | 8.37 | 103.90 | **4.40** | 12.4× faster | — |
-| B3 | run 10 no-op hooks, nothing staged | **11.71** | 115.74 | 15.16 | 9.9× faster | 8.2 / 28.7 / 11.7 |
-| B4 | one hook on 50 000 files | 122.89 | 624.85 | **115.63** | 5.1× faster | 24.0 / 54.1 / 22.2 |
-| B5 | B4 with `types` filters | 113.05 | 604.56 | **111.94** | 5.3× faster | — |
-| B6 | 13 pre-commit-hooks hooks, 960 files, warm store | 26.20 | 686.06 | **21.69** | 26.2× faster | 11.2 / 29.4 / 13.6 |
-| B7 | B6 on a fresh store | **33.98** | 2,424.59 | 690.64 | 71.4× faster | — |
-| B8 | stash a 10 MiB unstaged change | 661.17 | 570.78 | **424.84** | 1.16× slower | 84.9 / 84.9 / 84.9 <sup>1</sup> |
-| B9 | `git commit` through the installed hook | **15.81** | 123.93 | 20.33 | 7.8× faster | — |
-| B10 | `validate-config`, 1 000 hooks | **23.09** | 170.97 | 75.89 | 7.4× faster | — |
-| B11 | `gc`, 500 repos used by 200 configs | 36.20 | 148.31 | **9.53** | 4.1× faster | — |
-| B12u | 20 Unicode patterns, 20 000 non-ASCII paths | 443.23 | 860.37 | **343.57** | 1.9× faster | 22.3 / 39.0 / 19.7 |
+| B1 | `--version` | **0.90** | 97.68 | 1.57 | 109× faster | — |
+| B2 | run one no-op hook | 9.81 | 114.02 | **5.76** | 11.6× faster | — |
+| B3 | run 10 no-op hooks, nothing staged | **14.15** | 131.27 | 21.13 | 9.3× faster | 9.1 / 28.7 / 12.0 |
+| B4 | one hook on 50 000 files | **116.12** | 762.26 | 159.77 | 6.6× faster | 19.4 / 54.4 / 22.6 |
+| B5 | B4 with `types` filters | **111.23** | 744.45 | 150.36 | 6.7× faster | — |
+| B6 | 13 pre-commit-hooks hooks, 960 files, warm store | 31.33 | 731.43 | **30.50** | 23.3× faster | 11.5 / 29.5 / 13.6 |
+| B7 | B6 on a fresh store | **42.21** | 2,691.81 | 780.66 | 63.8× faster | — |
+| B8 | stash a 10 MiB unstaged change | 417.99 | 448.06 | **292.35** | 1.07× faster | 84.8 / 84.8 / 84.8 <sup>1</sup> |
+| B9 | `git commit` through the installed hook | **19.31** | 137.89 | 27.95 | 7.1× faster | — |
+| B10 | `validate-config`, 1 000 hooks | **24.04** | 181.70 | 83.68 | 7.6× faster | — |
+| B11 | `gc`, 500 repos used by 200 configs | 39.28 | 157.18 | **15.34** | 4.0× faster | — |
+| B12u | 20 Unicode patterns, 20 000 non-ASCII paths | **549.92** | 1,121.86 | 576.77 | 2.0× faster | 19.4 / 39.1 / 20.0 |
 
 <sup>1</sup> RSS is the peak of the largest single process in the tree. On B8 that process is git computing the diff of the 10 MiB file, for all three tools, so this number tells you nothing about the tools themselves. snp's own heap peak on B8 has a separate budget (`budgets.toml` records 0.48 MiB).
 
 ## Where snp is not ahead
 
-### B8: slower than pre-commit and prek
-
-B8 has a 10 MiB unstaged rewrite of a tracked file plus one staged change, so each tool has to stash the unstaged change, run the hooks and restore the change. snp took 661.17 ms, pre-commit 570.78 ms and prek 424.84 ms.
-
-`bench/budgets.toml` records the cause: a safety step of the [stash guard](How-It-Works#the-stash-guard). Right before it checks out the clean tree, snp computes the patch a second time to confirm nothing changed in between. If an editor saves a file in that window, the change is stashed instead of overwritten (ADR-067). On a 10 MiB change, that second diff is expensive.
-
-The changelog for the unreleased 2.0.1 adds a cheaper path. On Linux, snp skips the second full diff when the files' stat stamps prove nothing changed, and still runs it whenever there is doubt (ADR-097). Both B8 known-miss entries are still listed in `bench/budgets.toml`.
-
 ### Where prek is faster
 
-| Scenario | snp | prek | prek ahead by | Reason recorded in `bench/budgets.toml` |
+| Scenario | snp | prek | prek ahead by | Why |
 |---|---:|---:|---:|---|
-| B2 run one hook | 8.37 | 4.40 | 1.9× | seven git processes (parity and stash-safety checks); prek spawns fewer |
-| B4 one hook, 50 000 files | 122.89 | 115.63 | 6 % | not profiled yet |
-| B5 B4 with `types` | 113.05 | 111.94 | 1 % | not profiled yet; the gap is within runner variation |
-| B6 13 pre-commit-hooks hooks | 26.20 | 21.69 | 21 % | not profiled yet |
-| B8 10 MiB stash | 661.17 | 424.84 | 1.6× | the patch is computed twice (see above) |
-| B11 `gc` | 36.20 | 9.53 | 3.8× | prek's `gc` hashes repo keys from the configs and never loads manifests; pre-commit and snp parse every used manifest |
-| B12u Unicode patterns | 443.23 | 343.57 | 29 % | not profiled yet |
+| B2 run one hook | 9.81 | 5.76 | 1.7× | snp starts seven git processes (pre-commit's parity and stash-safety checks); prek starts fewer |
+| B6 13 pre-commit-hooks hooks | 31.33 | 30.50 | 3 % | within runner variation; earlier runs had snp 17–26 % behind |
+| B8 10 MiB stash | 417.99 | 292.35 | 1.4× | most of the time is spent in the git processes of the stash protocol (16 per run), not in snp itself |
+| B11 `gc` | 39.28 | 15.34 | 2.6× | prek's `gc` hashes repo keys from the configs and never loads manifests; pre-commit and snp parse every used manifest |
 
-The gaps change between runs. For earlier CI runs, `budgets.toml` records 4–20 % behind prek on B4, 17–26 % on B6 and 6–18 % on B12u, with larger gaps on the musl build.
+**B8, stashing a 10 MiB change.** Each tool has to stash the unstaged change, run the hooks and restore it. snp is now slightly faster than pre-commit (417.99 vs 448.06 ms) and still behind prek. Right before it checks out the clean tree, snp makes sure nothing changed since it computed the patch, so that an editor saving a file in that window loses nothing (the [stash guard](How-It-Works#the-stash-guard), ADR-067). On Linux it now proves that from the files' stat stamps instead of computing the 10 MiB diff a second time, and still falls back to the full diff whenever there is doubt (ADR-097). snp's own process executes only about 19 million instructions on B8; the rest of the time is git's.
 
-**What the gate does with these misses.** Each row is a `[[known_miss]]` entry. That one check warns with its reason instead of failing, and the gate reports when the check starts passing so the entry can be removed. Every other check still applies, so a listed scenario that gets slower still fails the regression check. Adding an entry is a reviewed decision; removing entries is the goal.
+**What the gate does with these misses.** Each row is a `[[known_miss]]` entry in `bench/budgets.toml`. That one check warns with its reason instead of failing, and the gate reports when the check starts passing so the entry can be removed. Every other check still applies, so a listed scenario that gets slower still fails the regression check. Adding an entry is a reviewed decision; removing entries is the goal. In this run the known misses for B4, B5 and B12u against prek and for B8 against pre-commit all passed; they are removed once several runs agree.
 
-**Budgets.** B2 also has a known miss on its hard 10 ms budget: with its seven git processes, B2 measures 7.9 to 10.7 ms depending on the CI runner VM (16 ms on slower machines). This run measured 8.37 ms, within the budget. By this run's medians, one soft budget was over: B9 should stay within B3 + 3 ms (14.71 ms) and measured 15.81 ms. A soft breach is reported as a warning, not a failure.
+**Budgets.** B2 also has a known miss on its hard 10 ms budget: with its seven git processes it measures 7.9 to 10.7 ms depending on the CI runner VM. This run measured 9.81 ms, within the budget. One soft budget was over: B9 should stay within B3 + 3 ms (17.15 ms) and measured 19.31 ms. A soft breach is reported as a warning, not a failure.
+
+## What changed since 2026-11-14
+
+Between the previous record (commit `89d0822f87`) and this one, three rounds of performance work landed on `main`: [ADR-097 to ADR-105](https://github.com/grok-rs/snp/blob/main/docs/DECISIONS.md) (stash re-verification, regex prefilter, classification, git fan-out), ADR-106 to ADR-112 (trusted index modes, the forward-only regex prefilter, meta-only classification, YAML loading) and a set of smaller hook, parser and spawn changes. No output changed.
+
+The two runs used different runner VMs, so only ratios within each run compare. snp's time as a share of each competitor's (lower is better):
+
+| Scenario | vs pre-commit, before → now | vs prek, before → now | Main cause |
+|---|---:|---:|---|
+| B4 one hook on 50 000 files | 0.197 → 0.152 | 1.06 → 0.73 | a clean `--all-files` run trusts the file modes in git's index instead of `lstat`-ing every file (ADR-106): snp's `statx` calls 50 075 → 73 |
+| B5 B4 with `types` filters | 0.187 → 0.149 | 1.01 → 0.74 | the same, plus classification from file metadata alone when the filters allow it (ADR-110) |
+| B12u Unicode patterns | 0.515 → 0.490 | 1.29 → 0.95 | the regex prefilter runs on a forward-only engine (ADR-108); snp executes 55 % fewer instructions |
+| B8 10 MiB stash | 1.16 → 0.93 | 1.56 → 1.43 | the patch is re-verified by stat stamps instead of a second diff (ADR-097) |
+| B6 13 pre-commit-hooks hooks | 0.038 → 0.043 | 1.21 → 1.03 | faster check-yaml, check-xml, trailing-whitespace, detect-private-key and mixed-line-ending |
+| B11 `gc` | 0.244 → 0.250 | 3.80 → 2.56 | faster YAML loading and config lookups (ADR-112) |
+| B3 10 no-op hooks | 0.101 → 0.108 | 0.77 → 0.67 | one `lstat` per diff-oracle input: snp's `statx` calls 454 → 311 |
+
+On the scenarios that start few processes (B1–B3, B9), snp gained against prek but lost a little against pre-commit; pre-commit's time is mostly Python start-up, which varies with the runner.
 
 ## Why snp is fast
 
@@ -83,16 +90,17 @@ snp does the same work as pre-commit, with the same hooks and the same output, b
 
 | What snp does | What it avoids | Where you see it |
 |---|---|---|
-| Ships as one static binary and answers `--version` before any initialisation | starting a Python interpreter on every call | B1: 0.70 ms vs 90.38 ms |
+| Ships as one static binary and answers `--version` before any initialisation | starting a Python interpreter on every call | B1: 0.90 ms vs 97.68 ms |
 | Runs [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) hooks natively (the [fast path](Fast-Path-and-Builtin-Hooks)), tags v3.0.0 to v6.0.0 | the clone, the virtualenv, the Python processes and the network | B6, B7: all 13 hooks run inside snp |
 | Makes one combined `git rev-parse` call and runs read-only git queries concurrently, using the answers in pre-commit's order | waiting on git calls one after another | B3: 7 git processes for 10 hooks (8 with fewer than 3 CPUs) |
-| On Unix, detects hook changes from file stat data (`SNP_DIFF_MODE=git` switches back) | a `git diff` after every hook | B3 runs no `git diff` at all |
+| On a clean `--all-files` run, takes file modes from git's index when git's configuration guarantees they are current (never the executable bit) | an `lstat` of every tracked file | B4: 73 `statx` calls for 50 000 files (ADR-106) |
+| On Unix, detects hook changes from file stat data, one `lstat` per input (`SNP_DIFF_MODE=git` switches back) | a `git diff` after every hook | B3 runs no `git diff` at all |
 | Streams the stash patch to disk | holding the patch in memory (20+ MiB here) | B8: heap peak 0.48 MiB for a 10 MiB change |
-| Uses dedicated matchers for simple patterns (prefix, suffix, contains), a DFA tier and a prefilter in front of the backtracking engine, with a pattern cache | backtracking over every path | B12u: backtracking runs fell from 20 000 to 1 060 per run (ADR-098) |
+| Uses dedicated matchers for simple patterns (prefix, suffix, contains), a DFA tier and a forward-only prefilter in front of the backtracking engine, with a pattern cache | backtracking over every path | B12u: backtracking runs fell from 20 000 to 1 060 per run (ADR-098, ADR-108) |
 
 Smaller items include a lazy store (no file system work until something is written) and regex engines that are built only when needed (validation only parses). snp also uses one global job pool, clones and installs in parallel, and ships a fat-LTO release build.
 
-**Why the cold-store gap is so large (B7).** B7 deletes the store before every run. pre-commit then clones pre-commit-hooks, builds a virtualenv and installs the package, here from a local mirror and wheelhouse, so network time is not even counted. For a known tag snp needs no clone and no virtualenv, so its cold run costs only about 8 ms more than its warm one (33.98 vs 26.20 ms). snp still prints the same `Initializing` and `Installing` lines that pre-commit prints.
+**Why the cold-store gap is so large (B7).** B7 deletes the store before every run. pre-commit then clones pre-commit-hooks, builds a virtualenv and installs the package, here from a local mirror and wheelhouse, so network time is not even counted. For a known tag snp needs no clone and no virtualenv, so its cold run costs only about 11 ms more than its warm one (42.21 vs 31.33 ms). snp still prints the same `Initializing` and `Installing` lines that pre-commit prints.
 
 **On Windows** there is no stat-based shortcut: a real `git diff` (10–30 ms) follows every hook. For that reason the Windows budgets for B2 and B3 are ratios to pre-commit rather than absolute times.
 
@@ -102,8 +110,8 @@ The `e2e` job of [`.github/workflows/bench.yml`](https://github.com/grok-rs/snp/
 
 | Item | In this run |
 |---|---|
-| Runner | GitHub-hosted `ubuntu-24.04`, linux-x86_64 |
-| snp | built from `main` at `89d0822f87` with the fat-LTO `dist` profile (glibc, system allocator) |
+| Runner | GitHub-hosted `ubuntu-24.04`, linux-x86_64, 4 CPUs, git 2.56.1 |
+| snp | built from `main` at `10f0e1a142` with the fat-LTO `dist` profile (glibc, system allocator) |
 | pre-commit | 4.7.0 on CPython 3.12.3 |
 | prek | 0.5.10, hash-locked |
 | Timer | hyperfine 1.19.0 with `-N` (no intermediate shell) |
@@ -165,7 +173,7 @@ A benchmark is only useful if it can fail. CI measures snp again on every pull r
 
 | Event | What runs | snp is compared with |
 |---|---|---|
-| Pull request that changes `crates/`, the Cargo files, `deps.lock`, `bench/` or the bench code | micro benchmarks and all 12 scenarios; the results table is posted as a PR comment | the PR's base commit, interleaved on the same runner |
+| Pull request that changes `crates/`, the Cargo files, `bench/` or the bench code | micro benchmarks and all 12 scenarios; the results table is posted as a PR comment | the PR's base commit, interleaved on the same runner |
 | Push to `main` | the same; the run record is added to the history | the previous commit, interleaved on the same runner |
 | Nightly, 03:41 UTC | the same, plus syscall counts and dhat allocations, plus the musl job | the stored history (advisory) |
 
@@ -206,19 +214,19 @@ These are the Linux budgets from `bench/budgets.toml`, with snp's results from t
 
 | Scenario | Budget | Kind | This run | Status |
 |---|---|---|---:|---|
-| B1 | ≤ 3 ms | hard | 0.70 ms | ✅ within |
-| B2 | ≤ 10 ms | hard, known miss | 8.37 ms | ✅ within |
-| B3 | ≤ 25 ms | hard | 11.71 ms | ✅ within |
-| B4 | ≤ 0.2 × pre-commit (124.97 ms) | soft | 122.89 ms | ✅ within |
-| B5 | ≤ 1.3 × B4 (159.76 ms) | soft | 113.05 ms | ✅ within |
-| B6 | ≤ 60 ms | soft | 26.20 ms | ✅ within |
-| B7 | ≤ 1 000 ms | soft | 33.98 ms | ✅ within |
-| B9 | ≤ B3 + 3 ms (14.71 ms) | soft | 15.81 ms | ⚠️ over by 1.1 ms (warning) |
-| B10 | ≤ 50 ms | soft | 23.09 ms | ✅ within |
-| B11 | ≤ 1 000 ms | soft | 36.20 ms | ✅ within |
-| B4 RSS | ≤ 30 MB (28.61 MiB) | hard | 24.0 MiB | ✅ within |
-| B6 RSS | ≤ 25 MB (23.84 MiB) | hard | 11.2 MiB | ✅ within |
-| B12u RSS | ≤ 30 MB (28.61 MiB) | hard | 22.3 MiB | ✅ within |
+| B1 | ≤ 3 ms | hard | 0.90 ms | ✅ within |
+| B2 | ≤ 10 ms | hard, known miss | 9.81 ms | ✅ within |
+| B3 | ≤ 25 ms | hard | 14.15 ms | ✅ within |
+| B4 | ≤ 0.2 × pre-commit (152.45 ms) | soft | 116.12 ms | ✅ within |
+| B5 | ≤ 1.3 × B4 (150.96 ms) | soft | 111.23 ms | ✅ within |
+| B6 | ≤ 60 ms | soft | 31.33 ms | ✅ within |
+| B7 | ≤ 1 000 ms | soft | 42.21 ms | ✅ within |
+| B9 | ≤ B3 + 3 ms (17.15 ms) | soft | 19.31 ms | ⚠️ over by 2.2 ms (warning) |
+| B10 | ≤ 50 ms | soft | 24.04 ms | ✅ within |
+| B11 | ≤ 1 000 ms | soft | 39.28 ms | ✅ within |
+| B4 RSS | ≤ 30 MB (28.61 MiB) | hard | 19.4 MiB | ✅ within |
+| B6 RSS | ≤ 25 MB (23.84 MiB) | hard | 11.5 MiB | ✅ within |
+| B12u RSS | ≤ 30 MB (28.61 MiB) | hard | 19.4 MiB | ✅ within |
 
 The nightly run adds more hard budgets: B1 ≤ 64 syscalls, B3 ≤ 4230 syscalls over the whole process tree, B3 ≤ 2 MB allocated, and a B8 heap peak no more than 2 MB above B3's. It also checks soft allocation ceilings.
 
@@ -242,8 +250,7 @@ macOS has soft budgets (B1 ≤ 5 ms, B2 ≤ 15 ms, B3 ≤ 40 ms), and so does Wi
 You need git, a Rust toolchain (the repository pins it in `rust-toolchain.toml`), uv, and `/usr/bin/time` for the memory runs. `--counts` and `--syscalls` also need strace (Linux).
 
 ```sh
-git clone https://github.com/grok-rs/snp && cd snp
-.github/scripts/deps-lock.sh checkout   # the two sibling crates at their pinned commits
+git clone https://github.com/grok-rs/snp && cd snp   # builds from a clean clone (cfgv and identify are workspace crates)
 cargo xtask oracle install              # pre-commit 4.7.0 on CPython 3.12.3 (target/oracle/pc470-py312)
 cargo xtask bench setup                 # hyperfine 1.19.0, prek 0.5.10, fixtures, snp (dist), warm stores
 cargo xtask bench run                   # target/bench/results/current.json
