@@ -234,7 +234,7 @@ Both hash `.pre-commit-config.yaml`, and the action has no input to change that.
 instead, write `hashFiles('.snp.yaml')` in a recipe of your own. To see where snp keeps its cache on any machine, run
 `snp cache dir`.
 
-**What a cache miss costs.** The project's CI benchmark (GitHub Actions ubuntu runner, 2026-11-21, PR #76 merged as
+**What a cache miss costs.** The project's CI benchmark (GitHub Actions ubuntu runner, 2026-11-21, main commit
 `1e0e0eb283`, hyperfine medians) runs `run --all-files` on 960 files with 13 pre-commit-hooks hooks at v6.0.0. The cold
 run deletes the cache before every run and installs from local mirrors only, so it measures installation, not network
 time:

@@ -194,7 +194,7 @@ Median wall time in CI, lower is better:
 The 13 hooks of B6 and B7 run on snp's native fast path, so an empty cache costs snp almost nothing, while pre-commit
 first clones pre-commit-hooks and builds a Python environment for them.
 
-<sub>Source: the <code>bench.yml</code> e2e job of PR #76's <a href="https://github.com/grok-rs/snp/actions/runs/44939531759">run 44939531759</a>,
+<sub>Source: the <code>bench.yml</code> e2e job in <a href="https://github.com/grok-rs/snp/actions/runs/44939531759">run 44939531759</a>,
 2026-11-21, on a GitHub Actions ubuntu runner (linux-x86_64, gnu). The measured tree was merged as main <code>1e0e0eb283</code>;
 pre-commit 4.7.0 on CPython 3.12.3. <code>hyperfine -N -w 5 -r 50</code> (fewer runs for slow scenarios), hermetic
 environment, local mirrors, no network.</sub>

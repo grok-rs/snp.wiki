@@ -62,7 +62,7 @@ ACCURACY (non-negotiable)
   SNAP/docs/ARCHITECTURE.md, SNAP/docs/COMPATIBILITY.md, SNAP/docs/DECISIONS.md, SNAP/README.md, SNAP/CHANGELOG.md,
   and the code under SNAP/crates when docs are silent. Never state a fact you did not read there or see in captures.
 * Real terminal output: /home/dromix/projects/snp-wiki/_source/captures.txt. Use it verbatim.
-* Benchmarks: _source/bench-ci.json (GitHub Actions run 44939531759, 2026-11-21: the e2e job of PR #76, source tree merged as main 1e0e0eb; refresh with _source/import_bench.py).
+* Benchmarks: _source/bench-ci.json (GitHub Actions run 44939531759, 2026-11-21, source tree in main commit 1e0e0eb; refresh with _source/import_bench.py).
   Quote numbers from it only, with the date/commit/runner context, and include the scenarios where snp is slower.
 * Versions: the latest RELEASE is v2.0.0 (2026-11-02), which targets pre-commit 4.6.2. main is 2.0.1 (unreleased),
   which targets pre-commit 4.7.0 (CHANGELOG [Unreleased]). The docs on main say 4.7.0. Write "pre-commit 4.7.0" as the

@@ -53,7 +53,7 @@ installation, not network time.
 | Warm cache (B6) | 15.3 ms | 625 ms | 19.1 ms |
 | Cold cache (B7) | 24.3 ms | 2,325 ms | 677.5 ms |
 
-<sub>Median wall time, hyperfine, GitHub Actions ubuntu runner, 2026-11-21, PR #76 merged as `1e0e0eb283`. snp is 20 %
+<sub>Median wall time, hyperfine, GitHub Actions ubuntu runner, 2026-11-21, main commit `1e0e0eb283`. snp is 20 %
 faster than prek on the warm run. Every scenario and the measurement method: [Performance](Performance).</sub>
 
 ## Which hooks run natively

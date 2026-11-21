@@ -1,5 +1,5 @@
 {
- "source": "GitHub Actions bench.yml e2e job of PR #76, run 44939531759, Actions merge ref with the source tree merged as main 1e0e0eb283, ubuntu runner (4 CPUs, git version 2.56.1), linux-x86_64 gnu-system",
+ "source": "GitHub Actions bench.yml e2e job, run 44939531759, source tree in main commit 1e0e0eb283, ubuntu runner (4 CPUs, git version 2.56.1), linux-x86_64 gnu-system",
  "run_url": "https://github.com/grok-rs/snp/actions/runs/44939531759",
  "commit": "72358b6ed09478f0c10d30e92f7fae6534ccae64",
  "date": "2026-11-21",

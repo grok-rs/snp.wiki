@@ -1,10 +1,10 @@
-**This page compares snp with pre-commit 4.7.0 and prek 0.5.11 on twelve CI scenarios. It covers the closest results, what changed in performance wave 6, how the numbers are measured, and how CI keeps snp from getting slower.** The results come from one recorded GitHub Actions run, and you can rerun all of them yourself.
+**This page compares snp with pre-commit 4.7.0 and prek 0.5.11 on twelve CI scenarios. It covers the closest results, how the numbers are measured, and how CI keeps snp from getting slower.** The results come from one recorded GitHub Actions run, and you can rerun all of them yourself.
 
-**On this page:** [At a glance](#at-a-glance) · [Full results](#full-results) · [The closest results](#the-closest-results) · [What changed in PR #76](#what-changed-in-pr-76) · [Why snp is fast](#why-snp-is-fast) · [How it is measured](#how-it-is-measured) · [How performance is guarded](#how-performance-is-guarded) · [Reproduce the numbers](#reproduce-the-numbers) · [Measure your own repository](#measure-your-own-repository)
+**On this page:** [At a glance](#at-a-glance) · [Full results](#full-results) · [The closest results](#the-closest-results) · [Why snp is fast](#why-snp-is-fast) · [How it is measured](#how-it-is-measured) · [How performance is guarded](#how-performance-is-guarded) · [Reproduce the numbers](#reproduce-the-numbers) · [Measure your own repository](#measure-your-own-repository)
 
 ## At a glance
 
-The `bench` workflow measured these medians on 2026-11-21 in the e2e job of PR #76's [run 44939531759](https://github.com/grok-rs/snp/actions/runs/44939531759). The measured Actions merge ref has the same source tree as the PR head; the changes are in `main` commit [`1e0e0eb283`](https://github.com/grok-rs/snp/commit/1e0e0eb2834cb957073e1fb3d4e95e9137095ce4). The runner was a GitHub-hosted Ubuntu VM with 4 CPUs:
+The `bench` workflow measured these medians on 2026-11-21 in [run 44939531759](https://github.com/grok-rs/snp/actions/runs/44939531759). The measured source is in `main` commit [`1e0e0eb283`](https://github.com/grok-rs/snp/commit/1e0e0eb2834cb957073e1fb3d4e95e9137095ce4). The runner was a GitHub-hosted Ubuntu VM with 4 CPUs:
 
 | What you do | snp | pre-commit 4.7.0 | snp speed-up |
 |---|---:|---:|---:|
@@ -15,7 +15,7 @@ The `bench` workflow measured these medians on 2026-11-21 in the e2e job of PR #
 
 - **Against pre-commit 4.7.0:** snp is faster on all 12 scenarios, from 2.20× (B8, stashing a 10 MiB unstaged change) to 122× (`--version`).
 - **Against prek 0.5.11:** snp is now faster on all 12 scenarios. Its narrowest lead is B2, 4.87 vs 5.16 ms; its largest is the fresh-store run, 24.27 vs 677.50 ms.
-- **Memory:** snp's peak RSS is below pre-commit's and prek's on every scenario where RSS is measured, including B8 after wave 6.
+- **Memory:** snp's peak RSS is below pre-commit's and prek's on every scenario where RSS is measured, including B8.
 
 <p align="center">
 <picture>
@@ -57,27 +57,6 @@ snp leads both comparison tools in every row, but B2 remains close to prek: 4.87
 
 **The remaining warning.** B9 should stay within B3 + 3 ms (11.07 ms) and measured 11.41 ms. That soft budget charges git's own commit to snp. The interleaved reference isolates the hook overhead: B9 minus `git commit --no-verify` (2.44 ms) minus a `snp run` in the same fixture (8.22 ms) leaves 0.83 ms. The gate passed with this one known warning; no never-slower check was waived.
 
-## What changed in PR #76
-
-[PR #76](https://github.com/grok-rs/snp/pull/76) is performance wave 6. It targeted the three scenarios where prek led in the previous wiki record, while keeping hook output and the safety guarantees unchanged.
-
-- **Clean runs (B2, B3, B9):** snp can answer `write-tree` and `diff-index` from Git's index in process on a strictly validated clean path, and starts the intent-to-add query beside the other discovery work (ADR-153, ADR-154). B2 and B3 each drop two git processes from the critical path.
-- **A durable stash (B8):** the patch path list is parsed while git streams it, hashing overlaps the durable write, and Linux can restore untouched originals by rename under a strict proof (ADR-151, ADR-152). A failed proof, xattrs, another hard link, a hook edit, or any unsupported platform uses `git apply` exactly as before.
-- **Garbage collection (B11):** configs are loaded in parallel but diagnostics replay in tracked order; failed local-path probes are memoised; YAML's ASCII path, capped reads and the job pool's wake-ups are cheaper (ADR-150).
-- **Verification:** restore-by-rename has a Lean equivalence theorem and a registered narrow divergence for inode identity and birth time. The benchmark still gates exact output, process counts, counters, memory and every scenario against both tools.
-
-The table below is the before-and-after that can be attributed to the PR. Base and head alternated in paired rounds on the same runner; the competitor columns are from the head run.
-
-| Scenario | Base | PR #76 | Paired change | PR #76 vs prek |
-|---|---:|---:|---:|---:|
-| B11 `gc` | 13.31 ms | 7.12 ms | −46.4 % | 1.31× faster |
-| B2 run one hook | 7.33 ms | 4.87 ms | −33.7 % | 1.06× faster |
-| B8 10 MiB stash | 288.22 ms | 190.89 ms | −33.2 % | 1.51× faster |
-| B3 run 10 hooks | 10.54 ms | 8.07 ms | −23.1 % | 1.91× faster |
-| B9 `git commit` | 13.83 ms | 11.41 ms | −17.2 % | 1.78× faster |
-
-B4–B7, B10 and B12u were within ±3 % of the base in paired rounds. B1 moved −1.0 %. Those stable rows matter: the wave did not buy its targeted wins by slowing the file-heavy or native-hook workloads.
-
 ## Why snp is fast
 
 snp does the same work as pre-commit, with the same hooks and the same output, but with less overhead. The table lists the reasons the design documents give. [ARCHITECTURE §12.2](https://github.com/grok-rs/snp/blob/main/docs/ARCHITECTURE.md#12-performance-and-memory-plan) lists all 17 techniques, and each one is guarded by an equivalence test.
@@ -107,7 +86,7 @@ The `e2e` job of [`.github/workflows/bench.yml`](https://github.com/grok-rs/snp/
 | Item | In this run |
 |---|---|
 | Runner | GitHub-hosted `ubuntu-24.04`, linux-x86_64, 4 CPUs, git 2.56.1 |
-| snp | PR #76's Actions merge ref `72358b6ed0`, the same source tree as PR head `d0d0681c83`; merged into `main` as `1e0e0eb283`; fat-LTO `dist` profile (glibc, system allocator) |
+| snp | source tree in `main` commit `1e0e0eb283`; fat-LTO `dist` profile (glibc, system allocator) |
 | pre-commit | 4.7.0 on CPython 3.12.3 |
 | prek | 0.5.11, hash-locked |
 | Timer | hyperfine 2.0.0 with `-N` (no intermediate shell) |
