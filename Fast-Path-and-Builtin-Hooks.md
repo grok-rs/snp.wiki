@@ -48,13 +48,13 @@ The project's CI benchmark runs `run --all-files` on 960 files with 13 pre-commi
 deletes the cache before every run; every clone and Python install comes from local copies, so it measures
 installation, not network time.
 
-| Scenario | snp | pre-commit 4.7.0 | prek 0.5.10 |
+| Scenario | snp | pre-commit 4.7.0 | prek 0.5.11 |
 |---|---:|---:|---:|
-| Warm cache (B6) | 20.2 ms | 623 ms | 20.3 ms |
-| Cold cache (B7) | 29.1 ms | 2,279 ms | 656 ms |
+| Warm cache (B6) | 27.6 ms | 902 ms | 32.0 ms |
+| Cold cache (B7) | 39.3 ms | 3,249 ms | 950 ms |
 
-<sub>Median wall time, hyperfine, GitHub Actions ubuntu runner, 2026-11-20, commit `c20cc5e61c`. snp and prek
-tie on the warm run, within 0.5 %. Every scenario, including those where snp is slower: [Performance](Performance).</sub>
+<sub>Median wall time, hyperfine, GitHub Actions ubuntu runner, 2026-11-21, commit `95ba5fc26b`. snp is 14 %
+faster than prek on the warm run. Every scenario, including those where snp is slower: [Performance](Performance).</sub>
 
 ## Which hooks run natively
 

@@ -77,8 +77,8 @@ whose `.snp.yaml` has five `repo: builtin` hooks and two local hooks, so `--inst
     </td>
     <td width="33%" valign="top">
       🏎️ <b>Fast</b><br>
-      A single executable, no Python start-up. A <code>git commit</code> through the installed hook took 13.8 ms
-      instead of pre-commit's 113.3 ms in CI.<br>
+      A single executable, no Python start-up. A <code>git commit</code> through the installed hook took 22.5 ms
+      instead of pre-commit's 169.1 ms in CI.<br>
       <a href="Performance">Performance →</a>
     </td>
     <td width="33%" valign="top">
@@ -185,24 +185,24 @@ Median wall time in CI, lower is better:
 
 | Scenario | pre-commit 4.7.0 | snp | snp is |
 |---|---:|---:|---:|
-| `git commit` through the installed hook, 10 no-op hooks (B9) | 113.3 ms | 13.8 ms | **8.2× faster** |
-| `run` with 10 no-op hooks, nothing staged (B3) | 109.6 ms | 10.5 ms | **10× faster** |
-| `run --all-files`: 13 pre-commit-hooks hooks on 960 files (B6) | 623.2 ms | 20.2 ms | **31× faster** |
-| The same, starting from an empty cache (B7) | 2,278.5 ms | 29.1 ms | **78× faster** |
-| `run --all-files`: one hook on 50 000 files (B4) | 604.0 ms | 78.2 ms | **7.7× faster** |
+| `git commit` through the installed hook, 10 no-op hooks (B9) | 169.1 ms | 22.5 ms | **7.5× faster** |
+| `run` with 10 no-op hooks, nothing staged (B3) | 159.6 ms | 17.0 ms | **9.4× faster** |
+| `run --all-files`: 13 pre-commit-hooks hooks on 960 files (B6) | 902.5 ms | 27.6 ms | **33× faster** |
+| The same, starting from an empty cache (B7) | 3,248.7 ms | 39.3 ms | **83× faster** |
+| `run --all-files`: one hook on 50 000 files (B4) | 894.6 ms | 127.3 ms | **7.0× faster** |
 
 The 13 hooks of B6 and B7 run on snp's native fast path, so an empty cache costs snp almost nothing, while pre-commit
 first clones pre-commit-hooks and builds a Python environment for them.
 
-<sub>Source: the <code>bench.yml</code> e2e job, <a href="https://github.com/grok-rs/snp/actions/runs/44786555834">run 44786555834</a>,
-2026-11-20, on a GitHub Actions ubuntu runner (linux-x86_64, gnu). snp built from main at <code>c20cc5e61c</code>;
+<sub>Source: the <code>bench.yml</code> e2e job of PR #74's <a href="https://github.com/grok-rs/snp/actions/runs/44901845802">run 44901845802</a>,
+2026-11-21, on a GitHub Actions ubuntu runner (linux-x86_64, gnu). snp built from the exact code merged as main <code>95ba5fc26b</code>;
 pre-commit 4.7.0 on CPython 3.12.3. <code>hyperfine -N -w 5 -r 50</code> (fewer runs for slow scenarios), hermetic
 environment, local mirrors, no network.</sub>
 
 > [!NOTE]
 > In the same run snp was faster than pre-commit in all 12 scenarios; its smallest lead, 1.4×, was when stashing a
-> 10 MiB unstaged change (B8: 292.7 ms vs 405.6 ms). prek 0.5.10 was faster in 3 of the 12 (B2, B8, B11), and B6 and
-> B12u were ties within 0.5 %. [Performance](Performance) shows all 12 scenarios and how they are measured.
+> 10 MiB unstaged change (B8: 376.9 ms vs 529.3 ms). prek 0.5.11 was faster in 3 of the 12 (B2, B8, B11), and snp
+> in the other 9. [Performance](Performance) shows all 12 scenarios and how they are measured.
 
 ## snp vs pre-commit at a glance
 
