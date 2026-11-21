@@ -185,24 +185,24 @@ Median wall time in CI, lower is better:
 
 | Scenario | pre-commit 4.7.0 | snp | snp is |
 |---|---:|---:|---:|
-| `git commit` through the installed hook, 10 no-op hooks (B9) | 169.1 ms | 22.5 ms | **7.5× faster** |
-| `run` with 10 no-op hooks, nothing staged (B3) | 159.6 ms | 17.0 ms | **9.4× faster** |
-| `run --all-files`: 13 pre-commit-hooks hooks on 960 files (B6) | 902.5 ms | 27.6 ms | **33× faster** |
-| The same, starting from an empty cache (B7) | 3,248.7 ms | 39.3 ms | **83× faster** |
-| `run --all-files`: one hook on 50 000 files (B4) | 894.6 ms | 127.3 ms | **7.0× faster** |
+| `git commit` through the installed hook, 10 no-op hooks (B9) | 120.4 ms | 11.4 ms | **10.6× faster** |
+| `run` with 10 no-op hooks, nothing staged (B3) | 109.6 ms | 8.1 ms | **13.6× faster** |
+| `run --all-files`: 13 pre-commit-hooks hooks on 960 files (B6) | 624.9 ms | 15.3 ms | **41× faster** |
+| The same, starting from an empty cache (B7) | 2,325.1 ms | 24.3 ms | **96× faster** |
+| `run --all-files`: one hook on 50 000 files (B4) | 606.6 ms | 73.6 ms | **8.2× faster** |
 
 The 13 hooks of B6 and B7 run on snp's native fast path, so an empty cache costs snp almost nothing, while pre-commit
 first clones pre-commit-hooks and builds a Python environment for them.
 
-<sub>Source: the <code>bench.yml</code> e2e job of PR #74's <a href="https://github.com/grok-rs/snp/actions/runs/44901845802">run 44901845802</a>,
-2026-11-21, on a GitHub Actions ubuntu runner (linux-x86_64, gnu). snp built from the exact code merged as main <code>95ba5fc26b</code>;
+<sub>Source: the <code>bench.yml</code> e2e job of PR #76's <a href="https://github.com/grok-rs/snp/actions/runs/44939531759">run 44939531759</a>,
+2026-11-21, on a GitHub Actions ubuntu runner (linux-x86_64, gnu). The measured tree was merged as main <code>1e0e0eb283</code>;
 pre-commit 4.7.0 on CPython 3.12.3. <code>hyperfine -N -w 5 -r 50</code> (fewer runs for slow scenarios), hermetic
 environment, local mirrors, no network.</sub>
 
 > [!NOTE]
-> In the same run snp was faster than pre-commit in all 12 scenarios; its smallest lead, 1.4×, was when stashing a
-> 10 MiB unstaged change (B8: 376.9 ms vs 529.3 ms). prek 0.5.11 was faster in 3 of the 12 (B2, B8, B11), and snp
-> in the other 9. [Performance](Performance) shows all 12 scenarios and how they are measured.
+> In the same run snp was faster than pre-commit and prek in all 12 scenarios. Against pre-commit, its smallest lead
+> was 2.20× when stashing a 10 MiB unstaged change (B8: 190.9 vs 419.9 ms). Against prek, its narrowest lead was
+> B2 (4.87 vs 5.16 ms). [Performance](Performance) shows all 12 scenarios and how they are measured.
 
 ## snp vs pre-commit at a glance
 

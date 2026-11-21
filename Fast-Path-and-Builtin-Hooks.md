@@ -50,11 +50,11 @@ installation, not network time.
 
 | Scenario | snp | pre-commit 4.7.0 | prek 0.5.11 |
 |---|---:|---:|---:|
-| Warm cache (B6) | 27.6 ms | 902 ms | 32.0 ms |
-| Cold cache (B7) | 39.3 ms | 3,249 ms | 950 ms |
+| Warm cache (B6) | 15.3 ms | 625 ms | 19.1 ms |
+| Cold cache (B7) | 24.3 ms | 2,325 ms | 677.5 ms |
 
-<sub>Median wall time, hyperfine, GitHub Actions ubuntu runner, 2026-11-21, commit `95ba5fc26b`. snp is 14 %
-faster than prek on the warm run. Every scenario, including those where snp is slower: [Performance](Performance).</sub>
+<sub>Median wall time, hyperfine, GitHub Actions ubuntu runner, 2026-11-21, PR #76 merged as `1e0e0eb283`. snp is 20 %
+faster than prek on the warm run. Every scenario and the measurement method: [Performance](Performance).</sub>
 
 ## Which hooks run natively
 
